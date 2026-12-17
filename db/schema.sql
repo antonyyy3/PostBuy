@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL CHECK (length(trim(name)) > 0),
     email TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (length(trim(email)) > 0),
     password_hash TEXT NOT NULL CHECK (length(password_hash) > 0),
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
 
@@ -18,8 +19,16 @@ CREATE TABLE IF NOT EXISTS listings (
     price_minor INTEGER NOT NULL CHECK (price_minor > 0),
     status TEXT NOT NULL DEFAULT 'available'
         CHECK (status IN ('available', 'reserved', 'sold')),
+    deleted_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS listing_images (
+    listing_id INTEGER PRIMARY KEY REFERENCES listings (id)
+    ON DELETE CASCADE,
+    mime_type TEXT NOT NULL,
+    bytes BLOB NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY,
@@ -35,6 +44,18 @@ CREATE TABLE IF NOT EXISTS orders (
         OR (status = 'confirmed' AND confirmed_at IS NOT NULL)
     )
 ) STRICT;
+
+-- Keep IDs from being reused after permanent deletion.
+CREATE TABLE IF NOT EXISTS record_id_sequences (
+    name TEXT PRIMARY KEY,
+    last_id INTEGER NOT NULL
+) STRICT;
+
+INSERT INTO record_id_sequences (name, last_id) VALUES
+    ('listings', COALESCE((SELECT MAX(id) FROM listings), 0)),
+    ('orders', COALESCE((SELECT MAX(id) FROM orders), 0))
+ON CONFLICT(name) DO UPDATE SET last_id = excluded.last_id
+WHERE excluded.last_id > record_id_sequences.last_id;
 
 CREATE INDEX IF NOT EXISTS listings_by_seller ON listings (seller_id);
 CREATE INDEX IF NOT EXISTS listings_by_status ON listings (status);
