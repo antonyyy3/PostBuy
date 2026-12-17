@@ -56,9 +56,14 @@ function prepareStore(db) {
     UPDATE users SET name = ?, email = ?, role = ? WHERE id = ? RETURNING id, name, email, role
   `);
   const catalog = db.prepare(`
-    SELECT ${listingFields}, users.name AS seller_name
-    FROM listings JOIN users ON users.id = listings.seller_id
-    WHERE status = 'available' AND deleted_at IS NULL ORDER BY listings.id DESC
+    SELECT l.id, l.seller_id, l.title, l.description, l.price_minor, l.status, l.created_at,
+           u.name AS seller_name,
+           CASE WHEN i.listing_id IS NOT NULL THEN '/api/listings/' || l.id || '/image' END AS image_url
+    FROM listings AS l
+    JOIN users AS u ON u.id = l.seller_id
+    LEFT JOIN listing_images AS i ON i.listing_id = l.id
+    WHERE l.status = 'available' AND l.deleted_at IS NULL
+    ORDER BY l.id DESC
   `);
   const ownListings = db.prepare(`
     SELECT ${listingFields} FROM listings WHERE seller_id = ? AND deleted_at IS NULL ORDER BY id DESC
