@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PostBuy — маркетплейс для публікації та резервування товарів.">
+  <title>PostBuy — маркетплейс</title>
+  <link rel="icon" type="image/png" href="/catalog-logo.png">
+  <link rel="stylesheet" href="/catalog.css">
+  <script type="module" src="/catalog.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">До основного вмісту</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#catalog" aria-label="PostBuy — каталог">
+        <img class="brand-logo" src="/catalog-logo.png" width="36" height="36" alt="">PostBuy
+      </a>
+      <nav aria-label="Основна навігація" class="site-nav">
+        <a href="#catalog" data-nav="catalog">Каталог</a>
+        <a href="/#account" data-nav="account" id="account-link" hidden>Мій кабінет</a>
+      </nav>
+      <div class="header-actions">
+        <a class="button secondary" href="/#login" id="login-link">Увійти</a>
+        <a class="button primary" href="/#publish" id="publish-link" hidden>+ Оголошення</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <div class="notice" id="notice" role="status" hidden></div>
+
+    <section class="page" data-page="catalog" aria-labelledby="catalog-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="catalog-title" tabindex="-1">Речі знаходять<br> нових власників</h1>
+          <p>Знайдіть товар, який вам потрібен, або виставте те, чим уже не користуєтесь.</p>
+          <a class="button hero-button" id="hero-action" href="/#register">Створити акаунт <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit"></div><div class="art-surface"></div>
+          <div class="art-book lower"></div><div class="art-book upper"></div>
+          <span class="art-star">✳</span>
+        </div>
+      </div>
+      <div class="section-heading">
+        <h2>Доступні товари</h2>
+        <p id="catalog-count" aria-live="polite" class="muted"></p>
+      </div>
+      <div id="catalog-results" aria-busy="true"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -7,6 +7,10 @@ import { HttpError, openStore } from './store.js';
 const sessionAge = 8 * 60 * 60;
 const maxImageBytes = 2 * 1024 * 1024;
 const assets = new Map([
+  ['/catalog', ['catalog.html', 'text/html; charset=utf-8']],
+  ['/catalog.js', ['catalog.js', 'text/javascript; charset=utf-8']],
+  ['/catalog.css', ['catalog.css', 'text/css; charset=utf-8']],
+  ['/catalog-logo.png', ['catalog-logo.png', 'image/png']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
