@@ -2,6 +2,46 @@
 
 PostBuy — командний MVP маркетплейсу. Користувач може продавати товари, купувати товари інших користувачів і переглядати свої оголошення та покупки.
 
+## Швидкий запуск
+
+Потрібен Node.js 24 або новіший. Відкрий термінал у папці з `package.json`. Зовнішніх залежностей немає.
+
+```bash
+node --version
+npm test
+npm start
+```
+
+Відкрий [http://127.0.0.1:3000](http://127.0.0.1:3000). Під час першого запуску створиться `data/postbuy.sqlite`. Щоб зупинити сервер, натисни Ctrl+C. Якщо PowerShell блокує `npm.ps1`, скористайся Git Bash або командами `npm.cmd test` і `npm.cmd start`.
+
+### Демо для двох браузерів
+
+Зупини звичайний сервер, якщо він працює на порту 3000. Потім виконай:
+
+```bash
+npm run start:demo
+```
+
+Під час запуску демо в окремій базі `data/demo.sqlite` створюються акаунти продавця (`seller@example.test`), покупця (`buyer@example.test`) й адміністратора (`admin@example.test`), якщо їх ще немає. Пароль для всіх трьох акаунтів — `PostBuy-demo-24`. Для сценарію купівлі відкрий однаковий URL у двох браузерах і увійди під продавцем та покупцем.
+
+`npm run demo` готує ті самі демодані без запуску сервера. Обидві команди додають доступний демонстраційний підручник, якщо такого ще немає, і зберігають попередні угоди.
+
+| Налаштування | Значення за замовчуванням |
+| --- | --- |
+| `POSTBUY_PORT` | `3000` |
+| `POSTBUY_DB` для `npm start` | `data/postbuy.sqlite` |
+| `POSTBUY_DEMO_DB` для демокоманд | `data/demo.sqlite` |
+
+Застосунок слухає локальну адресу `127.0.0.1`. Після перезапуску SQLite зберігає профілі, оголошення й замовлення. Сесію потрібно відкрити повторним входом.
+
+## Матеріали для команди
+
+- [Макети чотирьох екранів](docs/mockups.html) відкриваються в браузері з диска. [Знімок макетів](docs/mockups-screenshot.jpg) містить також приклади статусів угоди.
+- [Контракт HTTP API](docs/API.md) містить запити, відповіді й коди помилок.
+- [Перевірки QA](docs/QA.md) містять результати й інструкцію для повторного проходу.
+- [Демонстрація, захист і підготовка релізу](docs/DEFENSE.md) містять сценарій для чотирьох учасників.
+- [Відповідність задачам Jira й перенесення у GitHub](docs/JIRA.md) містить мапу всіх карток і Git-команди.
+
 ## Схема даних MVP
 
 Схема для перевірки використовує SQLite. Її початкова версія міститься у [db/schema.sql](db/schema.sql).
@@ -15,7 +55,7 @@ erDiagram
 
 | Таблиця | Поля | Обмеження |
 | --- | --- | --- |
-| `users` | `id`, `name`, `email`, `password_hash`, `created_at` | Унікальний email. У базі зберігається хеш пароля. |
+| `users` | `id`, `name`, `email`, `password_hash`, `role`, `created_at` | Унікальний email. У базі зберігається хеш пароля. Типова роль — `user`. |
 | `listings` | `id`, `seller_id`, `title`, `description`, `price_minor`, `status`, `created_at` | `seller_id` посилається на `users.id`. Назва й опис обов’язкові. Ціна — додатне ціле число в копійках. |
 | `orders` | `id`, `listing_id`, `buyer_id`, `price_minor`, `status`, `created_at`, `confirmed_at` | `listing_id` посилається на `listings.id` і є унікальним. `buyer_id` посилається на `users.id`. Ціна фіксується на момент замовлення. |
 
@@ -69,7 +109,7 @@ try {
   const tables = db.prepare(
     "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name"
   ).all().map(({ name }) => name);
-  assert.deepEqual(tables, ['listings', 'orders', 'users']);
+  assert.deepEqual(tables, ['listing_images', 'listings', 'orders', 'record_id_sequences', 'users']);
   assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 
@@ -81,6 +121,6 @@ try {
 NODE
 ```
 
-Очікуваний результат — `SQLite OK: listings, orders, users` і шлях до файлу бази. Кожен запуск створює окрему базу, щоб перевірка не змінювала попередні дані.
+Очікуваний результат — `SQLite OK: listing_images, listings, orders, record_id_sequences, users` і шлях до файлу бази. Кожен запуск створює окрему базу, щоб перевірка не змінювала попередні дані.
 
-Ця версія репозиторію містить документацію і схему SQLite. Команди запуску backend і frontend слід додати після появи відповідних застосунків у репозиторії.
+Під час звичайного запуску Node.js обслуговує сторінки й API на одній локальній адресі. Схема SQLite в цьому комплекті відповідає початковій схемі KAN-16.
