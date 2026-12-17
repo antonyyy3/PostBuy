@@ -46,7 +46,7 @@ function listingCard(listing) {
   const meta = element('div', '', 'meta');
   meta.append(price(listing.price_minor));
   if (!user) {
-    meta.append(link('Увійти для замовлення', '#login', 'button secondary'));
+    meta.append(link('Увійти для замовлення', '/#login', 'button secondary'));
   } else if (user.id === listing.seller_id) {
     meta.append(element('span', 'Ваше оголошення', 'muted'));
   } else {
