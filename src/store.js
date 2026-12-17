@@ -131,7 +131,7 @@ function prepareStore(db) {
       CASE WHEN ? = 'confirmed' THEN COALESCE(confirmed_at, CURRENT_TIMESTAMP) END
     WHERE id = ?
   `);
-  const updateListingStatus = db.prepare('UPDATE listings SET status = ? WHERE id = ?');
+  const updateListingStatus = db.prepare('UPDATE listings SET status = ? WHERE id = ? AND status = ?');
   const purchases = db.prepare(`
     SELECT ${orderFields}, users.name AS seller_name
     FROM orders JOIN listings ON listings.id = orders.listing_id
@@ -223,7 +223,11 @@ function prepareStore(db) {
           throw new HttpError(409, 'Статус замовлення змінився. Закрийте форму й оновіть сторінку.');
         }
         updateOrder.run(priceMinor, status, status, id);
-        updateListingStatus.run(status === 'confirmed' ? 'sold' : 'reserved', order.listing_id);
+        const next = status === 'confirmed' ? 'sold' : 'reserved';
+        const previous = expectedStatus === 'confirmed' ? 'sold' : 'reserved';
+        if (updateListingStatus.run(next, order.listing_id, previous).changes !== 1) {
+          throw new HttpError(409, 'Стан товару не відповідає замовленню. Перевірте дані.');
+        }
       });
     },
     reserve(listingId, buyerId) {
